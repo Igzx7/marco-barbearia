@@ -1,0 +1,79 @@
+:root {
+  color-scheme: dark;
+  --obsidian: #090d0d;
+  --midnight: #111820;
+  --graphite: #211f1c;
+  --gold: #f4cb52;
+  --champagne: #f5e9d0;
+  --muted: #a39b8c;
+  --emerald: #65d991;
+  --ruby: #e57373;
+
+  --background: var(--obsidian);
+  --background-secondary: var(--midnight);
+  --surface: var(--graphite);
+  --surface-card: var(--graphite);
+  --surface-modal: var(--graphite);
+  --surface-input: var(--midnight);
+  --text: var(--champagne);
+  --text-secondary: var(--muted);
+  --text-on-gold: var(--obsidian);
+  --accent: var(--gold);
+  --accent-hover: #ffda74;
+  --focus: var(--gold);
+  --line: rgb(244 203 82 / .22);
+  --line-soft: rgb(245 233 208 / .12);
+  --line-control: #827351;
+  --state-hover: rgb(244 203 82 / .08);
+  --state-active: rgb(244 203 82 / .14);
+  --state-disabled: #918b7f;
+  --surface-disabled: rgb(245 233 208 / .04);
+  --success: var(--emerald);
+  --danger: var(--ruby);
+  --warning: var(--gold);
+  --success-bg: rgb(101 217 145 / .12);
+  --danger-bg: rgb(229 115 115 / .13);
+  --warning-bg: var(--state-active);
+  --scrim: rgb(9 13 13 / .78);
+  --shadow-card: 0 6px 22px rgb(0 0 0 / .14);
+  --shadow-modal: 0 18px 60px rgb(0 0 0 / .36);
+  --gradient-card: linear-gradient(150deg, var(--surface-card), var(--background-secondary));
+  --gradient-header: linear-gradient(180deg, rgb(9 13 13 / .88), rgb(9 13 13 / .52));
+  --gradient-login-scrim: linear-gradient(rgb(9 13 13 / .88), rgb(9 13 13 / .88));
+  --gradient-service-scrim: linear-gradient(0deg, rgb(9 13 13 / .94), rgb(9 13 13 / .54) 44%, transparent);
+  --gradient-service-hover: linear-gradient(0deg, rgb(9 13 13 / .97), rgb(9 13 13 / .53) 52%, transparent);
+  --gradient-ambient: radial-gradient(ellipse at 86% 0%, rgb(244 203 82 / .07), transparent 59%);
+  --photo-scrim: linear-gradient(90deg, rgb(9 13 13 / .95), rgb(9 13 13 / .79) 38%, rgb(9 13 13 / .15)),
+    linear-gradient(0deg, rgb(9 13 13 / .67), transparent 43%);
+  --radius-button: 8px;
+  --radius-compact: 6px;
+  --radius-card: 12px;
+  --radius-modal: 16px;
+  --transition-control: 180ms ease;
+
+  --chart-main: var(--accent);
+  --chart-secondary: #b7b0a3;
+  --chart-series-2: #91cfac;
+  --chart-series-3: #a2aab7;
+  --chart-series-4: #ce9b87;
+  --chart-grid: var(--line-soft);
+
+  --ink: var(--background);
+  --ink-soft: var(--background-secondary);
+  --ink-card: var(--surface-card);
+  --cream: var(--text);
+  --gold-light: var(--accent-hover);
+  --serif: "Playfair Display", Georgia, serif;
+  --sans: "DM Sans", Arial, sans-serif;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+:where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+}

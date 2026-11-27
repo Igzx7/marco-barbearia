@@ -1,0 +1,77 @@
+const assert = require("node:assert/strict");
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const net = require("node:net");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+const Database = require("better-sqlite3");
+
+const root = path.join(__dirname, "..");
+const passwords = { Administrador: "admin-password-test-123", Marco: "marco-password-test-123", Rafael: "rafael-password-test-123", Lucas: "lucas-password-test-123", Bruno: "bruno-password-test-123" };
+
+async function freePort() { const listener = net.createServer(); await new Promise((resolve, reject) => { listener.once("error", reject); listener.listen(0, "127.0.0.1", resolve); }); const port = listener.address().port; await new Promise((resolve, reject) => listener.close((error) => error ? reject(error) : resolve())); return port; }
+function startServer(port, databasePath) {
+  const child = spawn(process.execPath, ["server.js"], { cwd: root, env: { ...process.env, ADMIN_PASSWORD: passwords.Administrador, BARBER_PASSWORDS: JSON.stringify({ Marco: passwords.Marco, Rafael: passwords.Rafael, Lucas: passwords.Lucas, Bruno: passwords.Bruno }), DATABASE_PATH: databasePath, HOST: "127.0.0.1", PORT: String(port), PUBLIC_BASE_URL: "", WHATSAPP_REAL_SEND_ENABLED: "false", WHATSAPP_MODE: "simulated", REMINDER_TOKEN_ENCRYPTION_KEY: Buffer.alloc(32, 5).toString("base64") }, stdio: ["ignore", "pipe", "pipe"] });
+  const startup = new Promise((resolve, reject) => { let output = ""; const timer = setTimeout(() => reject(new Error(output)), 10000); child.stdout.on("data", (chunk) => { output += chunk; if (output.includes("disponível")) { clearTimeout(timer); resolve(); } }); child.stderr.on("data", (chunk) => { output += chunk; }); child.once("error", reject); });
+  return { child, startup };
+}
+async function stopServer(child) { if (child.exitCode !== null) return; child.kill(); await new Promise((resolve) => child.once("exit", resolve)); }
+async function request(base, route, options = {}) { const response = await fetch(`${base}${route}`, { method: options.method || "GET", headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.cookie ? { Cookie: options.cookie } : {}) }, body: options.body ? JSON.stringify(options.body) : undefined }); return { status: response.status, body: await response.json(), cookie: response.headers.get("set-cookie")?.split(";")[0] }; }
+async function login(base, professional) { const result = await request(base, "/api/admin/login", { method: "POST", body: { professional, password: passwords[professional] } }); assert.equal(result.status, 200); return result.cookie; }
+function dates() { const start = new Date(); const end = new Date(Date.now() + 31 * 86400000); return { startsOn: start.toISOString().slice(0, 10), endsOn: end.toISOString().slice(0, 10) }; }
+
+test("comissão percentual usa valor líquido, pagamentos parciais e fechamento de período", { timeout: 20000 }, async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "barbearia-commission-api-")); const databasePath = path.join(directory, "test.sqlite"); const port = await freePort(); const running = startServer(port, databasePath); t.after(async () => { await stopServer(running.child); fs.rmSync(directory, { recursive: true, force: true }); }); await running.startup;
+  const base = `http://127.0.0.1:${port}`; const admin = await login(base, "Administrador"); const barber = await login(base, "Marco"); const range = dates();
+  const db = new Database(databasePath); db.prepare("INSERT INTO cash_registers (id, unit_id, name) VALUES ('register-commission', 'unit-vinhedos', 'Caixa comissão')").run(); db.prepare("INSERT INTO cash_sessions (id, register_id, opened_by, opened_at, opening_balance_cents, status) VALUES ('session-commission', 'register-commission', 'Administrador', ?, 0, 'OPEN')").run(new Date().toISOString()); db.close();
+  const rule = await request(base, "/api/admin/financial/commission-rules", { method: "POST", cookie: admin, body: { idempotencyKey: "rule-marco-service-001", professional: "Marco", unit: "Vinhedos", itemType: "SERVICE", basis: "NET_SERVICE", ratePercent: 40, validFrom: "2026-01-01T00:00:00.000Z" } });
+  assert.equal(rule.status, 201);
+  const ruleReplay = await request(base, "/api/admin/financial/commission-rules", { method: "POST", cookie: admin, body: { idempotencyKey: "rule-marco-service-001", professional: "Marco", unit: "Vinhedos", itemType: "SERVICE", basis: "NET_SERVICE", ratePercent: 40, validFrom: "2026-01-01T00:00:00.000Z" } }); assert.equal(ruleReplay.body.idempotentReplay, true);
+  const period = await request(base, "/api/admin/financial/commission-periods", { method: "POST", cookie: admin, body: { idempotencyKey: "period-marco-001", unit: "Vinhedos", ...range, frequency: "MONTHLY" } });
+  assert.equal(period.status, 201);
+  const periodReplay = await request(base, "/api/admin/financial/commission-periods", { method: "POST", cookie: admin, body: { idempotencyKey: "period-marco-001", unit: "Vinhedos", ...range, frequency: "MONTHLY" } }); assert.equal(periodReplay.body.idempotentReplay, true);
+  const attendance = await request(base, "/api/admin/financial/attendances", { method: "POST", cookie: admin, body: { idempotencyKey: "commission-attendance-001", unit: "Vinhedos", professional: "Marco", customer: { name: "Cliente comissão", phone: "5511333333333" }, items: [{ service: "Corte", quantity: 1 }, { service: "Barba", quantity: 1 }], discountCents: 1000 } });
+  assert.equal(attendance.status, 201); assert.equal(attendance.body.attendance.totalCents, 8500);
+  const completed = await request(base, `/api/admin/financial/attendances/${attendance.body.attendance.id}/complete`, { method: "POST", cookie: admin, body: { idempotencyKey: "commission-complete-001" } }); assert.equal(completed.status, 200);
+  const first = await request(base, `/api/admin/financial/attendances/${attendance.body.attendance.id}/payments`, { method: "POST", cookie: barber, body: { idempotencyKey: "commission-payment-001", method: "PIX", amountCents: 4250, confirmationMode: "SIMULATED" } }); assert.equal(first.status, 201); assert.equal(first.body.commissionsGenerated, 2);
+  const second = await request(base, `/api/admin/financial/attendances/${attendance.body.attendance.id}/payments`, { method: "POST", cookie: barber, body: { idempotencyKey: "commission-payment-002", method: "PIX", amountCents: 4250, confirmationMode: "SIMULATED" } }); assert.equal(second.status, 201); assert.equal(second.body.commissionsGenerated, 2);
+  const commissions = await request(base, "/api/admin/financial/commissions?professional=Marco&unit=Vinhedos", { cookie: barber }); assert.equal(commissions.status, 200); assert.equal(commissions.body.total, 4); assert.equal(commissions.body.commissions.reduce((sum, entry) => sum + entry.amountCents, 0), 3400);
+  const reversible = await request(base, "/api/admin/financial/attendances", { method: "POST", cookie: admin, body: { idempotencyKey: "reversible-attendance-001", unit: "Vinhedos", professional: "Marco", customer: { name: "Cliente reversão", phone: "5511222333444" }, items: [{ service: "Barba", quantity: 1 }] } });
+  await request(base, `/api/admin/financial/attendances/${reversible.body.attendance.id}/complete`, { method: "POST", cookie: admin, body: { idempotencyKey: "reversible-complete-001" } });
+  await request(base, `/api/admin/financial/attendances/${reversible.body.attendance.id}/payments`, { method: "POST", cookie: admin, body: { idempotencyKey: "reversible-payment-001", method: "PIX", amountCents: 1000, confirmationMode: "SIMULATED" } });
+  const generated = await request(base, "/api/admin/financial/commissions?professional=Marco&unit=Vinhedos&status=GENERATED", { cookie: admin });
+  assert.equal(generated.body.total, 5);
+  const generatedEntry = generated.body.commissions.find((entry) => entry.amountCents === 400);
+  assert.ok(generatedEntry);
+  const unpaidReverse = await request(base, `/api/admin/financial/commissions/${generatedEntry.id}/reverse`, { method: "POST", cookie: admin, body: { idempotencyKey: "commission-reverse-unpaid-001", reason: "Reversão antes do pagamento" } }); assert.equal(unpaidReverse.status, 200); assert.equal(unpaidReverse.body.adjustment.status, "REVERSED");
+  const closed = await request(base, `/api/admin/financial/commission-periods/${period.body.period.id}/close`, { method: "POST", cookie: admin, body: { idempotencyKey: "period-close-001" } }); assert.equal(closed.status, 200);
+  const paid = await request(base, `/api/admin/financial/commission-periods/${period.body.period.id}/pay`, { method: "POST", cookie: admin, body: { idempotencyKey: "period-pay-001", unit: "Vinhedos", professional: "Marco", amountCents: 3400, paymentReference: "synthetic" } }); assert.equal(paid.status, 200); assert.equal(paid.body.payout.status, "PAID");
+  const paidEntry = commissions.body.commissions[0];
+  const reversed = await request(base, `/api/admin/financial/commissions/${paidEntry.id}/reverse`, { method: "POST", cookie: admin, body: { idempotencyKey: "commission-reverse-001", reason: "Estorno sintético" } }); assert.equal(reversed.status, 200); assert.equal(reversed.body.adjustment.status, "MANUAL_SETTLEMENT_REQUIRED");
+  const settlements = await request(base, "/api/admin/financial/commission-settlements", { cookie: admin }); assert.equal(settlements.status, 200); assert.equal(settlements.body.settlements.length, 1);
+  const resolved = await request(base, `/api/admin/financial/commission-settlements/${settlements.body.settlements[0].id}/resolve`, { method: "POST", cookie: admin, body: { idempotencyKey: "commission-resolve-001", reason: "Acerto administrativo sintético" } }); assert.equal(resolved.status, 200); assert.equal(resolved.body.settlement.status, "RESOLVED");
+  const forbidden = await request(base, "/api/admin/financial/commission-rules", { method: "POST", cookie: barber, body: { idempotencyKey: "rule-forbidden", professional: "Marco", unit: "Vinhedos", itemType: "SERVICE", basis: "NET_SERVICE", ratePercent: 1, validFrom: "2027-01-01" } }); assert.equal(forbidden.status, 403);
+});
+
+test("GROSS_SERVICE é rejeitado, regra zero é distinta da ausência e PENDING não gera comissão", { timeout: 20000 }, async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "barbearia-commission-rules-")); const databasePath = path.join(directory, "test.sqlite"); const port = await freePort(); const running = startServer(port, databasePath); t.after(async () => { await stopServer(running.child); fs.rmSync(directory, { recursive: true, force: true }); }); await running.startup;
+  const base = `http://127.0.0.1:${port}`; const admin = await login(base, "Administrador"); const range = dates();
+  const gross = await request(base, "/api/admin/financial/commission-rules", { method: "POST", cookie: admin, body: { idempotencyKey: "gross-rule-001", professional: "Rafael", unit: "Vinhedos", itemType: "SERVICE", basis: "GROSS_SERVICE", ratePercent: 10, validFrom: "2026-01-01" } }); assert.equal(gross.status, 400); assert.equal(gross.body.code, "COMMISSION_BASIS_INVALID");
+  const zero = await request(base, "/api/admin/financial/commission-rules", { method: "POST", cookie: admin, body: { idempotencyKey: "zero-rule-001", professional: "Rafael", unit: "Vinhedos", itemType: "SERVICE", basis: "NET_SERVICE", ratePercent: 0, validFrom: "2026-01-01" } }); assert.equal(zero.status, 201);
+  const rules = await request(base, "/api/admin/financial/commission-rules?professional=Rafael&unit=Vinhedos", { cookie: admin }); assert.equal(rules.body.rules.length, 1); assert.equal(rules.body.rules[0].rateBps, 0);
+  const period = await request(base, "/api/admin/financial/commission-periods", { method: "POST", cookie: admin, body: { idempotencyKey: "period-zero-001", unit: "Vinhedos", ...range, frequency: "WEEKLY" } }); assert.equal(period.status, 201);
+  const attendance = await request(base, "/api/admin/financial/attendances", { method: "POST", cookie: admin, body: { idempotencyKey: "zero-attendance-001", unit: "Vinhedos", professional: "Rafael", customer: { name: "Cliente zero", phone: "5511222222222" }, items: [{ service: "Corte", quantity: 1 }] } }); assert.equal(attendance.status, 201);
+  const completed = await request(base, `/api/admin/financial/attendances/${attendance.body.attendance.id}/complete`, { method: "POST", cookie: admin, body: { idempotencyKey: "zero-complete-001" } }); assert.equal(completed.status, 200);
+  const db = new Database(databasePath); db.prepare("INSERT INTO cash_registers (id, unit_id, name) VALUES ('register-zero', 'unit-vinhedos', 'Caixa zero')").run(); db.prepare("INSERT INTO cash_sessions (id, register_id, opened_by, opened_at, opening_balance_cents, status) VALUES ('session-zero', 'register-zero', 'Administrador', ?, 0, 'OPEN')").run(new Date().toISOString()); db.close();
+  const pending = await request(base, `/api/admin/financial/attendances/${attendance.body.attendance.id}/payments`, { method: "POST", cookie: admin, body: { idempotencyKey: "zero-pending-001", method: "PIX", amountCents: 1000, status: "PENDING" } }); assert.equal(pending.status, 201); assert.equal(pending.body.commissionsGenerated, 0);
+  const noCommission = await request(base, "/api/admin/financial/commissions?professional=Rafael", { cookie: admin }); assert.equal(noCommission.body.total, 0);
+  const withoutRule = await request(base, "/api/admin/financial/attendances", { method: "POST", cookie: admin, body: { idempotencyKey: "no-rule-attendance-001", unit: "Vinhedos", professional: "Marco", customer: { name: "Cliente sem regra", phone: "5511111111111" }, items: [{ service: "Barba", quantity: 1 }] } }); assert.equal(withoutRule.status, 201);
+  await request(base, `/api/admin/financial/attendances/${withoutRule.body.attendance.id}/complete`, { method: "POST", cookie: admin, body: { idempotencyKey: "no-rule-complete-001" } });
+  const noRulePayment = await request(base, `/api/admin/financial/attendances/${withoutRule.body.attendance.id}/payments`, { method: "POST", cookie: admin, body: { idempotencyKey: "no-rule-payment-001", method: "PIX", amountCents: 4000, confirmationMode: "SIMULATED" } }); assert.equal(noRulePayment.status, 201); assert.equal(noRulePayment.body.commissionsGenerated, 0);
+  const noRule = await request(base, "/api/admin/financial/commissions?professional=Marco", { cookie: admin }); assert.equal(noRule.body.total, 0);
+  const concurrent = await request(base, "/api/admin/financial/attendances", { method: "POST", cookie: admin, body: { idempotencyKey: "concurrent-attendance-001", unit: "Vinhedos", professional: "Rafael", customer: { name: "Cliente concorrência", phone: "5511000000000" }, items: [{ service: "Barba", quantity: 1 }] } }); assert.equal(concurrent.status, 201);
+  await request(base, `/api/admin/financial/attendances/${concurrent.body.attendance.id}/complete`, { method: "POST", cookie: admin, body: { idempotencyKey: "concurrent-complete-001" } });
+  const concurrentResults = await Promise.all([1, 2].map((index) => request(base, `/api/admin/financial/attendances/${concurrent.body.attendance.id}/payments`, { method: "POST", cookie: admin, body: { idempotencyKey: `concurrent-payment-00${index}`, method: "PIX", amountCents: 3000, status: "PENDING" } })));
+  assert.deepEqual(concurrentResults.map((result) => result.status).sort(), [201, 409]);
+});

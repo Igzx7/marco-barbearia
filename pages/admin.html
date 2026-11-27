@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090D0D">
+  <title>Área Administrativa — Marco Barbearia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/obsidian-gold.css">
+  <link rel="stylesheet" href="../styles/site.css">
+  <link rel="stylesheet" href="../styles/admin.css">
+</head>
+<body>
+  <section class="admin-login" id="admin-login">
+    <form class="login-card" id="login-form">
+      <a class="brand" href="index.html" aria-label="Voltar para o site">
+        <img class="brand-logo" src="../assets/images/marcobarber.png" alt="Marco Barbearia">
+      </a>
+      <p class="section-label">Acesso administrativo</p>
+      <h1>Minha Agenda</h1>
+
+      <label>
+        Profissional
+        <select id="login-professional" required>
+          <option value="">Selecione</option>
+          <option value="Marco">Marco</option>
+          <option value="Rafael">Rafael</option>
+          <option value="Lucas">Lucas</option>
+          <option value="Bruno">Bruno</option>
+          <option value="Administrador">Administrador</option>
+        </select>
+      </label>
+      <label>
+        Senha
+        <input id="login-password" type="password" autocomplete="current-password" required>
+      </label>
+      <p class="login-error" id="login-error" role="alert"></p>
+      <button class="button login-button" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <script src="../scripts/admin-login.js" defer></script>
+</body>
+</html>

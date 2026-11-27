@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090D0D">
+  <title>Cancelar agendamento — Marco Barbearia</title>
+  <link rel="stylesheet" href="../styles/obsidian-gold.css">
+  <link rel="stylesheet" href="../styles/site.css">
+</head>
+<body>
+  <main class="cancellation-page">
+    <section class="cancellation-card" aria-labelledby="cancellation-title">
+      <a href="/" class="cancellation-brand">Marco Barbearia</a>
+      <p class="section-label">Gerenciar agendamento</p>
+      <h1 id="cancellation-title">Cancelar horário</h1>
+      <p id="cancellation-status" role="status" aria-live="polite">Carregando os dados do agendamento...</p>
+      <div id="cancellation-details"></div>
+      <button class="button" id="cancel-appointment" type="button" hidden>Confirmar cancelamento</button>
+      <a class="text-link" href="/">Voltar ao site</a>
+    </section>
+  </main>
+  <script src="../scripts/cancellation.js" defer></script>
+</body>
+</html>

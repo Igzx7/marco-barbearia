@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090D0D">
+  <title>Painel Administrativo — Marco Barbearia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/obsidian-gold.css">
+  <link rel="stylesheet" href="../styles/site.css">
+  <link rel="stylesheet" href="../styles/admin.css">
+  <link rel="stylesheet" href="../styles/reels.css">
+</head>
+<body>
+  <main class="admin-app" id="admin-app">
+    <aside class="admin-sidebar">
+      <a class="brand" href="index.html" aria-label="Voltar para o site">
+        <img class="brand-logo" src="../assets/images/marcobarber.png" alt="Marco Barbearia">
+      </a>
+      <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-navigation">Menu</button>
+      <nav class="admin-nav" id="admin-navigation" aria-label="Menu administrativo" role="tablist">
+        <button id="agenda-tab" class="is-active" type="button" role="tab" aria-selected="true" aria-controls="agenda-view" tabindex="0" data-admin-view="agenda">Agenda</button>
+        <button id="availability-tab" type="button" role="tab" aria-selected="false" aria-controls="availability-view" tabindex="-1" data-admin-view="availability">Disponibilidade</button>
+        <button id="reels-tab" type="button" role="tab" aria-selected="false" aria-controls="reels-view" tabindex="-1" data-admin-view="reels" hidden>Reels e destaques</button>
+        <button id="reminders-tab" type="button" role="tab" aria-selected="false" aria-controls="reminders-view" tabindex="-1" data-admin-view="reminders" hidden>Lembretes</button>
+        <button id="finance-tab" class="finance-nav-toggle" type="button" role="tab" aria-selected="false" aria-controls="finance-view" tabindex="-1" data-admin-view="finance" hidden><span aria-hidden="true">▣</span> Financeiro</button>
+        <div class="finance-sidebar-menu" id="finance-sidebar-menu" hidden>
+          <p>Gestão financeira</p>
+          <button type="button" data-finance-section="overview">Visão geral</button>
+          <button type="button" data-finance-section="operations">Atendimentos e vendas</button>
+          <button type="button" data-finance-section="revenues">Receitas</button>
+          <button type="button" data-finance-section="expenses">Despesas</button>
+          <button type="button" data-finance-section="payables">Contas a pagar</button>
+          <button type="button" data-finance-section="receivables">Contas a receber</button>
+          <button type="button" data-finance-section="commissions">Comissões</button>
+          <button type="button" data-finance-section="cash">Controle de caixa</button>
+          <button type="button" data-finance-section="inventory">Produtos e estoque</button>
+          <button type="button" data-finance-section="reports">Relatórios</button>
+          <button type="button" data-finance-section="settings">Configurações financeiras</button>
+        </div>
+      </nav>
+      <button class="admin-logout" id="admin-logout" type="button">Sair</button>
+    </aside>
+
+    <section class="admin-content">
+      <header class="admin-header">
+        <div>
+          <p class="section-label" id="admin-role">Painel administrativo</p>
+          <h1 id="admin-greeting">Olá</h1>
+        </div>
+        <div class="admin-date" id="admin-unit-wrap">
+          <span>Unidade</span>
+          <select id="admin-unit">
+          </select>
+        </div>
+      </header>
+
+      <section class="admin-view" id="agenda-view" role="tabpanel" aria-labelledby="agenda-tab" tabindex="0">
+        <div class="agenda-toolbar">
+          <label>Data da agenda <input id="agenda-date" type="date"></label>
+          <label id="agenda-professional-wrap">
+            Profissional
+            <select id="agenda-professional">
+            </select>
+          </label>
+        </div>
+        <p class="admin-feedback" id="agenda-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div class="agenda-list" id="agenda-list"></div>
+      </section>
+
+      <section class="admin-view" id="availability-view" role="tabpanel" aria-labelledby="availability-tab" tabindex="0" hidden>
+        <div class="availability-grid">
+          <div class="availability-card">
+            <p class="section-label">Bloquear uma data</p>
+            <h2>Dia indisponível</h2>
+            <label>Data <input id="block-date" type="date"></label>
+            <button class="button availability-button" id="block-full-day" type="button">Marcar dia inteiro</button>
+          </div>
+          <div class="availability-card">
+            <p class="section-label">Bloquear um horário</p>
+            <h2>Horário indisponível</h2>
+            <label>Data <input id="block-time-date" type="date"></label>
+            <label>Horário
+              <select id="block-time">
+              </select>
+            </label>
+            <button class="button availability-button" id="block-specific-time" type="button">Bloquear horário</button>
+          </div>
+        </div>
+        <div class="blocked-list">
+          <p class="section-label">Bloqueios ativos</p>
+          <h2>Minha disponibilidade</h2>
+          <div id="blocked-list"></div>
+        </div>
+      </section>
+
+      <section class="admin-view finance-view" id="finance-view" role="tabpanel" aria-labelledby="finance-tab" tabindex="0" hidden>
+        <div class="reminders-heading">
+          <div><p class="section-label">Visão financeira</p><h2>Dashboard Financeiro</h2></div>
+          <div class="finance-toolbar">
+            <label>Período<select id="finance-period"><option value="today">Hoje</option><option value="7d">Últimos 7 dias</option><option value="month" selected>Este mês</option><option value="previous-month">Mês anterior</option><option value="year">Este ano</option><option value="custom">Personalizado</option></select></label>
+            <label>Unidade<select id="finance-unit"></select></label>
+            <label>Profissional<select id="finance-professional"><option value="">Todos os profissionais</option></select></label>
+            <button class="filter-reset" id="finance-refresh" type="button">Atualizar</button>
+          </div>
+        </div>
+        <div class="finance-custom-range" id="finance-custom-range" hidden><label>De<input id="finance-from" type="date"></label><label>Até<input id="finance-to" type="date"></label></div>
+        <p class="admin-feedback" id="finance-status" role="status" aria-live="polite"></p>
+        <p class="finance-simulation">Ambiente simulado · os valores exibidos são fatos locais do banco financeiro, não lucro contábil definitivo.</p>
+        <nav class="finance-subnav" aria-label="Seções financeiras" hidden>
+          <button class="is-active" type="button" data-finance-section="overview">Visão geral</button>
+          <button type="button" data-finance-section="operations">Atendimentos e vendas</button>
+          <button type="button" data-finance-section="revenues">Receitas</button>
+          <button type="button" data-finance-section="expenses">Despesas</button>
+          <button type="button" data-finance-section="payables">Contas a pagar</button>
+          <button type="button" data-finance-section="receivables">Contas a receber</button>
+          <button type="button" data-finance-section="commissions">Comissões</button>
+          <button type="button" data-finance-section="cash">Caixa</button>
+          <button type="button" data-finance-section="inventory">Produtos e estoque</button>
+          <button type="button" data-finance-section="reports">Relatórios</button>
+          <button type="button" data-finance-section="settings">Configurações financeiras</button>
+        </nav>
+        <section class="finance-hero" aria-label="Indicadores estratégicos">
+          <div class="finance-hero-heading"><div><p class="section-label">Resumo executivo</p><h2>Performance financeira</h2></div><span class="finance-live"><i aria-hidden="true"></i> Dados atualizados do ambiente demonstrativo</span></div>
+          <div class="finance-strategic-grid">
+            <article class="strategic-card"><span class="strategic-icon" aria-hidden="true">↗</span><div><p>Receita líquida</p><strong id="finance-strategic-net">—</strong><small id="finance-strategic-net-change">Período atual</small></div><svg class="mini-spark" id="spark-net" viewBox="0 0 72 28" role="img" aria-label="Evolução da receita líquida"></svg></article>
+            <article class="strategic-card"><span class="strategic-icon" aria-hidden="true">◈</span><div><p>Resultado operacional</p><strong id="finance-strategic-result">—</strong><small id="finance-strategic-result-change">Receita menos despesas</small></div><svg class="mini-spark" id="spark-result" viewBox="0 0 72 28" role="img" aria-label="Evolução do resultado operacional"></svg></article>
+            <article class="strategic-card"><span class="strategic-icon" aria-hidden="true">↓</span><div><p>Despesas incorridas</p><strong id="finance-strategic-expenses">—</strong><small id="finance-strategic-expenses-change">Regime de competência</small></div><svg class="mini-spark" id="spark-expenses" viewBox="0 0 72 28" role="img" aria-label="Evolução das despesas"></svg></article>
+            <article class="strategic-card"><span class="strategic-icon" aria-hidden="true">♢</span><div><p>Comissões geradas</p><strong id="finance-strategic-commissions">—</strong><small id="finance-strategic-commissions-change">No período selecionado</small></div><svg class="mini-spark" id="spark-commissions" viewBox="0 0 72 28" role="img" aria-label="Evolução das comissões"></svg></article>
+          </div>
+        </section>
+        <section class="finance-main-chart admin-card finance-overview-content" aria-labelledby="finance-main-chart-title">
+          <div class="admin-card-heading"><div><p class="section-label">Competência e caixa</p><h3 id="finance-main-chart-title">Desempenho financeiro</h3></div><div class="chart-legend"><span class="legend-revenue">Receitas</span><span class="legend-expense">Despesas</span></div></div>
+          <div class="line-chart-wrap"><svg id="finance-line-chart" viewBox="0 0 900 280" role="img" aria-labelledby="finance-line-chart-title finance-line-chart-description"><title id="finance-line-chart-title">Receitas e despesas ao longo do período</title><desc id="finance-line-chart-description">Gráfico de linhas calculado a partir do banco demonstrativo.</desc></svg></div>
+          <p class="chart-accessible-summary" id="finance-chart-summary"></p>
+        </section>
+        <section class="finance-complementary finance-overview-content" aria-label="Indicadores complementares">
+          <article class="compact-metric"><span>Atendimentos concluídos</span><strong id="finance-complementary-attendances">—</strong></article><article class="compact-metric"><span>Ticket médio</span><strong id="finance-complementary-ticket">—</strong></article><article class="compact-metric"><span>Contas a receber</span><strong id="finance-complementary-receivables">—</strong></article>
+        </section>
+        <section class="finance-analysis-grid finance-overview-content" aria-label="Análises financeiras">
+          <article class="admin-card analysis-card"><div class="admin-card-heading"><div><p class="section-label">Recebimentos</p><h3>Por método</h3></div></div><div class="donut-layout"><div class="donut-chart" id="finance-donut-chart" role="img" aria-label="Recebimentos por método"></div><div class="donut-legend" id="finance-donut-legend"></div></div></article>
+          <article class="admin-card analysis-card"><div class="admin-card-heading"><div><p class="section-label">Desempenho</p><h3>Receita por unidade</h3></div></div><div class="unit-ranking" id="finance-unit-ranking"></div></article>
+        </section>
+        <section class="quick-actions" aria-label="Ações rápidas">
+          <div><p class="section-label">Operação</p><h3>Ações rápidas</h3></div>
+          <div class="quick-actions-grid"><button type="button" data-finance-section="operations" data-finance-action="new-attendance">＋ Novo atendimento</button><button type="button" data-finance-section="operations" data-finance-action="new-sale">▣ Nova venda</button><button type="button" data-finance-section="expenses">▤ Registrar despesa</button><button type="button" data-finance-section="cash">▣ Abrir caixa</button><button type="button" data-finance-section="receivables">◉ Registrar recebimento</button><button type="button" data-finance-section="inventory">＋ Cadastrar produto</button></div>
+        </section>
+        <section class="finance-section-panel" id="finance-section-panel" aria-live="polite" hidden>
+          <div class="admin-card-heading"><div><p class="section-label" id="finance-panel-label">Operação</p><h3 id="finance-panel-title">Dados financeiros</h3></div></div>
+          <p class="admin-feedback" id="finance-panel-status"></p>
+          <div class="finance-panel-actions" id="finance-panel-actions"></div>
+          <div class="finance-list" id="finance-panel-list"></div>
+        </section>
+        <dialog class="finance-operation-dialog" id="finance-operation-dialog" aria-labelledby="finance-dialog-title">
+          <div class="finance-dialog-shell">
+            <div class="admin-card-heading"><div><p class="section-label">Ação contextual</p><h3 id="finance-dialog-title">Detalhes do registro</h3></div><button class="icon-button" type="button" data-finance-dialog-close aria-label="Fechar">×</button></div>
+            <div id="finance-dialog-content" class="finance-dialog-content"></div>
+            <div class="finance-dialog-actions"><button class="filter-reset" type="button" data-finance-dialog-close>Fechar</button></div>
+          </div>
+        </dialog>
+        <dialog class="finance-operation-dialog" id="finance-form-dialog" aria-labelledby="finance-form-title">
+          <div class="finance-dialog-shell"><div class="admin-card-heading"><div><p class="section-label">Nova operação</p><h3 id="finance-form-title">Novo atendimento</h3></div><button class="icon-button" type="button" data-finance-form-close aria-label="Fechar">×</button></div><form id="finance-form" class="finance-modal-form"></form></div>
+        </dialog>
+        <aside class="finance-side-panel" id="finance-context-side-panel" aria-hidden="true" aria-labelledby="finance-side-title">
+          <div class="finance-dialog-shell"><div class="admin-card-heading"><div><p class="section-label">Contexto operacional</p><h3 id="finance-side-title">Registro</h3></div><button class="icon-button" type="button" data-finance-side-close aria-label="Fechar painel">×</button></div><div id="finance-side-content" class="finance-dialog-content"></div><div class="finance-dialog-actions"><button class="filter-reset" type="button" data-finance-side-close>Fechar</button></div></div>
+        </aside>
+        <section class="finance-metrics finance-overview-content" aria-label="Indicadores financeiros">
+          <p class="finance-group-label">Desempenho</p>
+          <article class="reminder-metric"><h3>Receita bruta</h3><p class="metric-value" id="finance-gross">—</p><p class="metric-note">Antes de descontos.</p></article>
+          <article class="reminder-metric"><h3>Descontos</h3><p class="metric-value" id="finance-discounts">—</p><p class="metric-note">Distribuídos nos itens.</p></article>
+          <article class="reminder-metric"><h3>Receita líquida</h3><p class="metric-value" id="finance-net">—</p><p class="metric-note">Competência de atendimentos concluídos.</p></article>
+          <article class="reminder-metric"><h3>Atendimentos concluídos</h3><p class="metric-value" id="finance-attendances">—</p><p class="metric-note">No período filtrado.</p></article>
+          <article class="reminder-metric"><h3>Ticket médio</h3><p class="metric-value" id="finance-ticket">—</p><p class="metric-note">Receita líquida por atendimento.</p></article>
+          <p class="finance-group-label">Recebimentos e obrigações</p>
+          <article class="reminder-metric"><h3>Recebido confirmado</h3><p class="metric-value" id="finance-received">—</p><p class="metric-note">Não implica liquidação bancária.</p></article>
+          <article class="reminder-metric"><h3>Liquidado</h3><p class="metric-value" id="finance-settled">—</p><p class="metric-note">Somente quando o provedor informa liquidação.</p></article>
+          <article class="reminder-metric"><h3>A receber</h3><p class="metric-value" id="finance-pending">—</p><p class="metric-note">Saldo de recebíveis no período.</p></article>
+          <article class="reminder-metric"><h3>Pagamentos pendentes</h3><p class="metric-value" id="finance-pending-payments">—</p><p class="metric-note">Intenção não contabilizada como recebimento.</p></article>
+          <article class="reminder-metric"><h3>Despesas pagas</h3><p class="metric-value" id="finance-expenses">—</p><p class="metric-note">Regime de caixa.</p></article>
+          <article class="reminder-metric"><h3>Comissões pendentes</h3><p class="metric-value" id="finance-commissions">—</p><p class="metric-note">Geradas e ainda não pagas.</p></article>
+          <article class="reminder-metric"><h3>Resultado operacional</h3><p class="metric-value" id="finance-result">—</p><p class="metric-note">Indicador operacional, não lucro contábil.</p></article>
+          <article class="reminder-metric"><h3>Resultado de caixa</h3><p class="metric-value" id="finance-cash-result">—</p><p class="metric-note">Recebimentos menos pagamentos efetivos.</p></article>
+          <p class="finance-group-label">Estoque</p>
+          <article class="reminder-metric"><h3>Valor do estoque</h3><p class="metric-value" id="finance-stock-value">—</p><p class="metric-note">Custo médio ponderado atual.</p></article>
+          <article class="reminder-metric"><h3>CMV</h3><p class="metric-value" id="finance-cmv">—</p><p class="metric-note">Custo histórico das vendas.</p></article>
+        </section>
+        <section class="admin-card finance-comparison finance-overview-content"><div><p class="section-label">Comparativo</p><h3>Variação contra período anterior</h3></div><div class="finance-list" id="finance-comparison"></div></section>
+        <div class="finance-columns finance-overview-content"><section class="admin-card"><div class="admin-card-heading"><div><p class="section-label">Competência</p><h3>Receitas por dia</h3></div></div><div class="finance-bars" id="finance-revenue-chart"></div></section><section class="admin-card"><div class="admin-card-heading"><div><p class="section-label">Distribuição</p><h3>Recebimentos por método</h3></div></div><div class="finance-list" id="finance-methods"></div></section></div>
+        <div class="finance-columns finance-overview-content"><section class="admin-card"><div class="admin-card-heading"><div><p class="section-label">Operação</p><h3>Por unidade</h3></div></div><div class="finance-list" id="finance-units"></div></section><section class="admin-card"><div class="admin-card-heading"><div><p class="section-label">Estoque</p><h3>Alertas</h3></div></div><div class="finance-list" id="finance-stock"></div></section></div>
+      </section>
+
+      <section class="admin-view reels-admin" id="reels-view" role="tabpanel" aria-labelledby="reels-tab" tabindex="0" hidden></section>
+      <section class="admin-view reminders-view" id="reminders-view" role="tabpanel" aria-labelledby="reminders-tab" tabindex="0" hidden>
+        <div class="reminders-heading">
+          <div>
+            <p class="section-label">Comunicação com clientes</p>
+            <h2>Lembretes Automáticos</h2>
+          </div>
+          <div class="reminders-actions">
+            <p class="reminder-mode" id="reminder-mode" role="status" aria-live="polite">Modo de envio: aguardando configuração</p>
+            <button class="filter-reset" id="refresh-reminders" type="button">Atualizar dados</button>
+          </div>
+        </div>
+
+        <section class="reminder-metrics" aria-label="Indicadores de notificações">
+          <article class="reminder-metric">
+            <h3>Mensagens enviadas</h3>
+            <p class="metric-value" id="metric-sent">—</p>
+            <p class="metric-note" id="metric-sent-note">O estado SENT não confirma entrega.</p>
+          </article>
+          <article class="reminder-metric">
+            <h3>Mensagens entregues</h3>
+            <p class="metric-value" id="metric-delivered">—</p>
+            <p class="metric-note">Confirmações reais de entrega; simulações não são contabilizadas.</p>
+          </article>
+          <article class="reminder-metric">
+            <h3>Mensagens pendentes</h3>
+            <p class="metric-value" id="metric-pending">—</p>
+            <p class="metric-note">Inclui PENDING, PROCESSING e RETRY_WAIT.</p>
+          </article>
+          <article class="reminder-metric">
+            <h3>Falhas ou resultados incertos</h3>
+            <p class="metric-value" id="metric-failed">—</p>
+            <p class="metric-note">A métrica inclui FAILED e AMBIGUOUS.</p>
+          </article>
+          <article class="reminder-metric">
+            <h3>Presenças confirmadas</h3>
+            <p class="metric-value" id="metric-presences">—</p>
+            <p class="metric-note">Respeita os filtros selecionados de período, profissional e modo.</p>
+          </article>
+          <article class="reminder-metric">
+            <h3>Cancelamentos pelo WhatsApp</h3>
+            <p class="metric-value" id="metric-whatsapp-cancellations">—</p>
+            <p class="metric-note">Respeita os filtros selecionados de período, profissional e modo.</p>
+          </article>
+        </section>
+        <section class="admin-card queue-pressure" aria-labelledby="queue-pressure-title">
+          <div class="admin-card-heading">
+            <div>
+              <p class="section-label">Capacidade operacional</p>
+              <h3 id="queue-pressure-title">Pressão da fila</h3>
+            </div>
+            <p class="metric-note">Indicador global: não acompanha os filtros do histórico.</p>
+          </div>
+          <div class="queue-pressure-values">
+            <p><span>Tarefas pendentes</span><strong id="queue-pressure-pending">—</strong></p>
+            <p><span>Capacidade máxima</span><strong id="queue-pressure-capacity">—</strong></p>
+            <p><span>Utilização</span><strong id="queue-pressure-utilization">—</strong></p>
+          </div>
+          <progress class="queue-pressure-progress" id="queue-pressure-progress" max="100" value="0" hidden
+            aria-label="Utilização global da fila"></progress>
+          <p class="admin-feedback queue-pressure-state" id="queue-pressure-state" role="status" aria-live="polite">
+            Estado operacional indisponível até o carregamento dos indicadores.
+          </p>
+        </section>
+        <p class="admin-feedback" id="metrics-status" role="status" aria-live="polite" aria-atomic="true"></p>
+
+        <section class="admin-card reminders-notices" aria-labelledby="reminders-notices-title">
+          <div class="admin-card-heading">
+            <div>
+              <p class="section-label">Operação</p>
+              <h3 id="reminders-notices-title">Avisos operacionais</h3>
+            </div>
+          </div>
+          <p class="admin-feedback" id="reminder-config-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          <p class="admin-feedback token-protection-status" id="token-protection-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          <p class="metric-note" id="admin-recipient-note" role="status" aria-live="polite"></p>
+          <p class="metric-note real-mode-note">O modo de envio é informativo. A interface não pode habilitar o envio real.</p>
+        </section>
+
+        <details class="admin-card reminder-settings reminder-disclosure" id="reminder-settings-card" aria-labelledby="reminder-settings-title">
+          <summary class="admin-card-heading">
+            <div>
+              <p class="section-label">Operação</p>
+              <h3 id="reminder-settings-title">Configurações</h3>
+            </div>
+          </summary>
+          <div class="reminder-disclosure-body">
+          <p class="timezone-note">Fuso horário <output id="reminder-timezone">America/Sao_Paulo</output></p>
+          <form id="reminder-settings-form" aria-busy="false">
+            <fieldset class="reminder-setting-grid" id="reminder-core-settings" disabled>
+              <legend class="visually-hidden">Configurações principais</legend>
+              <label class="reminder-toggle">
+                <input id="reminders-enabled" type="checkbox">
+                <span>Ativar lembretes automáticos</span>
+              </label>
+              <label class="reminder-toggle">
+                <input id="confirmation-enabled" type="checkbox">
+                <span>Confirmação imediata</span>
+              </label>
+              <label class="reminder-toggle">
+                <input id="presence-confirmation-enabled" type="checkbox">
+                <span>Permitir confirmação de presença</span>
+              </label>
+              <label class="reminder-toggle">
+                <input id="whatsapp-cancellation-enabled" type="checkbox">
+                <span>Permitir cancelamento pelo WhatsApp</span>
+              </label>
+              <label class="reminder-toggle">
+                <input id="reminder-24h-enabled" type="checkbox">
+                <span>Ativar primeiro lembrete</span>
+              </label>
+              <label class="reminder-number">
+                Intervalo do primeiro lembrete (minutos)
+                <input id="reminder-24h-lead" type="number" min="60" max="2880" step="1" required>
+              </label>
+              <label class="reminder-toggle">
+                <input id="reminder-1h-enabled" type="checkbox">
+                <span>Ativar segundo lembrete</span>
+              </label>
+              <label class="reminder-number">
+                Intervalo do segundo lembrete (minutos; padrão: 120 = 2 horas)
+                <input id="reminder-1h-lead" type="number" min="15" max="720" step="1" required>
+              </label>
+              <label class="reminder-toggle">
+                <input id="admin-cancellation-notification-enabled" type="checkbox">
+                <span>Notificar administrador e barbeiro responsável sobre cancelamentos</span>
+              </label>
+            </fieldset>
+
+            <details class="reminder-advanced">
+              <summary>Configurações avançadas de tentativas e frequência</summary>
+              <fieldset class="reminder-setting-grid" id="reminder-advanced-settings" disabled>
+                <legend class="visually-hidden">Configurações avançadas</legend>
+                <label class="reminder-number">
+                  Máximo de tentativas
+                  <input id="reminder-max-attempts" type="number" min="1" max="10" step="1" required>
+                </label>
+                <label class="reminder-number">
+                  Intervalo base entre tentativas (segundos)
+                  <input id="reminder-retry-base" type="number" min="5" max="3600" step="1" required>
+                </label>
+                <label class="reminder-number">
+                  Máximo de mensagens por minuto
+                  <input id="reminder-max-per-minute" type="number" min="1" max="120" step="1" required>
+                </label>
+                <label class="reminder-number">
+                  Capacidade máxima da fila (tarefas pendentes)
+                  <input id="reminder-max-pending-jobs" type="number" min="100" max="100000" step="1" required>
+                </label>
+                <label class="reminder-number">
+                  Tolerância para processamento atrasado (minutos)
+                  <input id="reminder-late-grace" type="number" min="0" max="60" step="1" required>
+                </label>
+              </fieldset>
+            </details>
+
+            <button class="button reminder-save" id="save-reminder-settings" type="submit" disabled>
+              <span id="save-reminder-label">Salvar configurações</span>
+              <span class="admin-spinner" id="save-reminder-spinner" aria-hidden="true" hidden></span>
+            </button>
+          </form>
+          </div>
+        </details>
+
+        <details class="admin-card notification-history reminder-disclosure" id="notification-history-card" aria-labelledby="notification-history-title" aria-busy="false">
+          <summary class="admin-card-heading">
+            <div>
+              <p class="section-label">Registro operacional</p>
+              <h3 id="notification-history-title">Histórico de notificações</h3>
+            </div>
+          </summary>
+          <div class="reminder-disclosure-body">
+          <p class="admin-feedback" id="notification-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          <form class="notification-filters" id="notification-filter-form">
+            <label>
+              De
+              <input id="notification-from" type="datetime-local">
+            </label>
+            <label>
+              Até
+              <input id="notification-to" type="datetime-local">
+            </label>
+            <label>
+              Status
+              <select id="notification-status-filter">
+                <option value="">Todos os status</option>
+                <option value="PENDING">Pendente</option>
+                <option value="PROCESSING">Em processamento</option>
+                <option value="RETRY_WAIT">Aguardando nova tentativa</option>
+                <option value="SENT">Enviada</option>
+                <option value="DELIVERED">Entregue</option>
+                <option value="READ">Lida</option>
+                <option value="FAILED">Falha</option>
+                <option value="AMBIGUOUS">Resultado incerto</option>
+                <option value="CANCELED">Cancelada</option>
+                <option value="SKIPPED">Ignorada</option>
+              </select>
+            </label>
+            <label>
+              Tipo
+              <select id="notification-type-filter">
+                <option value="">Todos os tipos</option>
+                <option value="CONFIRMATION">Confirmação</option>
+                <option value="REMINDER_24H">Lembrete de 24 horas</option>
+                <option value="REMINDER_1H">Lembrete de 2 horas</option>
+                <option value="PRESENCE_CONFIRMED">Resposta de presença confirmada</option>
+                <option value="CANCELLATION_RESPONSE">Resposta de cancelamento</option>
+                <option value="ADMIN_CANCELLATION">Cancelamento ao administrador</option>
+              </select>
+            </label>
+            <label>
+              Profissional
+              <select id="notification-professional-filter">
+                <option value="">Todos os profissionais</option>
+              </select>
+            </label>
+            <label>
+              Modo
+              <select id="notification-mode-filter">
+                <option value="">Todos os modos</option>
+                <option value="SIMULATED">Simulado</option>
+                <option value="REAL">Real</option>
+              </select>
+            </label>
+            <div class="filter-actions">
+              <button class="button" type="submit">Aplicar filtros</button>
+              <button class="filter-reset" id="reset-notification-filters" type="button">Limpar</button>
+            </div>
+          </form>
+          <p class="metric-note filter-timezone-note">
+            Datas interpretadas no fuso America/Sao_Paulo; o minuto final selecionado é incluído.
+          </p>
+          <p class="metric-note filter-contract-note">Os filtros de profissional e modo também se aplicam aos indicadores de notificações.</p>
+
+          <div class="notification-table-wrap" id="notification-table-wrap" role="region" aria-label="Tabela de notificações; role a tabela horizontalmente no celular" tabindex="0">
+            <table class="notification-table">
+              <caption class="visually-hidden">Histórico de notificações; o nome e telefone do cliente não são fornecidos pela API.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Profissional</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Data prevista</th>
+                  <th scope="col">Data de envio</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Confirmação de entrega</th>
+                  <th scope="col">Modo</th>
+                  <th scope="col">Tentativas</th>
+                  <th scope="col">Motivo de falha</th>
+                </tr>
+              </thead>
+              <tbody id="notification-list"></tbody>
+            </table>
+          </div>
+          <p class="notification-empty" id="notification-empty" hidden>Nenhuma notificação encontrada para estes filtros.</p>
+          <nav class="notification-pagination" aria-label="Paginação do histórico">
+            <button class="filter-reset" id="notification-previous" type="button" disabled>Anterior</button>
+            <span id="notification-page-status" role="status" aria-live="polite">Página —</span>
+            <label class="page-size-label">
+              Linhas por página
+              <select id="notification-page-size">
+                <option value="25">25</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+            <button class="filter-reset" id="notification-next" type="button" disabled>Próxima</button>
+          </nav>
+          </div>
+        </details>
+      </section>
+    </section>
+  </main>
+  <script src="../scripts/booking-config.js" defer></script>
+  <script src="../scripts/admin-reminders.js" defer></script>
+  <script src="../scripts/financial-dashboard.js" defer></script>
+  <script src="../scripts/financial-ux.js" defer></script>
+  <script src="../scripts/financial-workspace.js" defer></script>
+  <script src="../scripts/financial-operations.js" defer></script>
+  <script src="../scripts/payment-reconciliation-ui.js" defer></script>
+  <script src="../scripts/reels-player.js" defer></script>
+  <script src="../scripts/admin-reels.js" defer></script>
+  <script src="../scripts/admin-dashboard.js" defer></script>
+</body>
+</html>
