@@ -34,7 +34,7 @@ function start(port, databasePath) {
   return new Promise((resolve, reject) => { let output = ""; child.__output = () => output; const timer = setTimeout(() => reject(new Error(output)), 10000); child.stdout.on("data", (chunk) => { output += chunk; if (output.includes(`http://127.0.0.1:${port}`)) { clearTimeout(timer); resolve(child); } }); child.stderr.on("data", (chunk) => { output += chunk; }); child.once("error", reject); });
 }
 
-test("035H separa os onze módulos e o piloto operacional não expõe IDs", () => {
+test("separa os onze módulos e o piloto operacional não expõe IDs", () => {
   const workspace = readFileSync(path.join(root, "scripts/financial-workspace.js"), "utf8");
   const page = readFileSync(path.join(root, "pages/admin-dashboard.html"), "utf8");
   for (const section of ["overview", "operations", "revenues", "expenses", "payables", "receivables", "commissions", "cash", "inventory", "reports", "settings"]) assert.match(page, new RegExp(`data-finance-section=\\"${section}\\"`));
@@ -44,7 +44,7 @@ test("035H separa os onze módulos e o piloto operacional não expõe IDs", () =
   assert.match(workspace, /completedValueCents/);
 });
 
-test("035H lista atendimentos com resumo agregado e filtros comerciais", async () => {
+test("lista atendimentos com resumo agregado e filtros comerciais", async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "marco-dashboard-035h-"));
   const port = 3500 + Math.floor(Math.random() * 100);
   let child;
@@ -113,7 +113,7 @@ test("dashboard agrega indicadores e respeita o escopo do profissional", async (
   }
   t.after(() => {});
 });
-test("035F expõe operação contextual, seletores e consulta de pagamentos", () => {
+test("expõe operação contextual, seletores e consulta de pagamentos", () => {
   const ux = readFileSync(path.join(root, "scripts/financial-ux.js"), "utf8");
   const page = readFileSync(path.join(root, "pages/admin-dashboard.html"), "utf8");
   const api = readFileSync(path.join(root, "server/api.js"), "utf8");
@@ -123,13 +123,13 @@ test("035F expõe operação contextual, seletores e consulta de pagamentos", ()
   assert.match(page, /finance-operation-dialog/);
   assert.ok(api.includes("/api/admin/financial/payments"));
 });
-test("035G cria workspaces compartilhadas para os seis módulos financeiros", () => {
+test("cria workspaces compartilhadas para os seis módulos financeiros", () => {
   const workspace = readFileSync(path.join(root, "scripts/financial-workspace.js"), "utf8");
   const page = readFileSync(path.join(root, "pages/admin-dashboard.html"), "utf8");
   for (const section of ["operations", "receivables", "expenses", "commissions", "cash", "inventory"]) assert.match(workspace, new RegExp(section));
   for (const feature of ["workspace-kpi-grid", "workspace-search", "workspace-status-filter", "workspace-table", "finance-operation-dialog"]) assert.ok(workspace.includes(feature) || page.includes(feature));
 });
-test("035H.1 isola resumo, indicadores e ações e protege operações contextuais", () => {
+test("isola resumo, indicadores e ações e protege operações contextuais", () => {
   const workspace = readFileSync(path.join(root, "scripts/financial-workspace.js"), "utf8");
   const page = readFileSync(path.join(root, "pages/admin-dashboard.html"), "utf8");
   const css = readFileSync(path.join(root, "styles/admin.css"), "utf8");

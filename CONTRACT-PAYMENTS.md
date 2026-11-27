@@ -23,14 +23,14 @@ Taxa em basis points e prazo de liquidação são configurações fictícias, pe
 ## Limitações
 
 Não há conexão com banco, adquirente, Pix real, maquininha real ou webhook externo. O QR exibido é texto demonstrativo não pagável. A implementação futura de fornecedor real deve manter este contrato, acrescentar autenticação segura e testes de reconciliação antes de habilitar qualquer modo real.
-# CODEX-036 — Estados adicionais
+# Estados adicionais
 
 Estornos eletrônicos passam por `PENDING`, `UNKNOWN`, `CONFIRMED` ou `DECLINED`; somente `CONFIRMED` produz reflexo financeiro. Contestação simulada passa por `PENDING`, `LOSS_CONFIRMED` ou `RESOLVED_FAVOR_BARBER`, preserva o histórico e não reabre automaticamente recebíveis. Em perda confirmada, comissões ainda não pagas são revertidas e comissões pagas geram acerto administrativo manual. A conciliação registra divergências e liquidação, sem criar receita silenciosa.
 
 Na homologação H, confirmação autorizada, confirmação tardia, falha, cancelamento, taxas, liquidação, estornos e chargeback foram executados somente com o adaptador `simulated-demo`. Nenhuma integração bancária real, QR pagável ou chamada externa faz parte desta entrega.
-## CODEX-036H.1 - acertos de reversao
+## Acertos de reversao
 
 Reversoes confirmadas por estorno eletronico possuem origem e identificador unicos. A comissao paga permanece historica; o acerto administrativo e proporcional ao valor revertido, exige resolucao do administrador e justificativa, e nao pode ser resolvido por profissional. Eventos repetidos e combinacoes de estorno/chargeback nao duplicam o acerto.
-## CODEX-036H.2 - estado EXPIRED
+## Estado EXPIRED
 
 O adaptador simulado diferencia `CANCELED` (cancelamento voluntario) de `EXPIRED` (vencimento). A expiracao e idempotente, auditada e nao converte historicos cancelados. O estado e filtravel e traduzido na interface como "Expirado". Confirmacoes tardias autenticadas sao processadas com validacao de saldo; quando houver conflito, permanecem `UNKNOWN` para conciliacao.

@@ -12,7 +12,7 @@ const credentials = { Administrador: "payment-admin-test" };
 async function request(base, route, options = {}) { const response = await fetch(`${base}${route}`, { method: options.method || "GET", headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.cookie ? { Cookie: options.cookie } : {}), ...(options.signature ? { "x-simulated-signature": options.signature } : {}) }, body: options.body ? JSON.stringify(options.body) : undefined }); return { status: response.status, body: await response.json(), cookie: response.headers.get("set-cookie")?.split(";")[0] }; }
 async function waitFor(base) { for (let attempt = 0; attempt < 50; attempt += 1) { try { if ((await fetch(`${base}/admin-dashboard.html`)).status === 200) return; } catch (_) {} await new Promise((resolve) => setTimeout(resolve, 100)); } throw new Error("payment test server startup timeout"); }
 
-test("CODEX-036 mantém cobrança simulada idempotente e conciliação sem caixa físico", async () => {
+test("mantém cobrança simulada idempotente e conciliação sem caixa físico", async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "marco-payment-036-")); const databasePath = path.join(directory, "payment.sqlite"); const port = 3800 + Math.floor(Math.random() * 100); const base = `http://127.0.0.1:${port}`;
   let serverOutput = "";
   const child = spawn(process.execPath, ["server.js"], { cwd: root, env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), DATABASE_PATH: databasePath, ADMIN_PASSWORD: credentials.Administrador, BARBER_PASSWORDS: JSON.stringify({ Marco: "payment-marco-test", Rafael: "payment-rafael-test", Lucas: "payment-lucas-test", Bruno: "payment-bruno-test" }), WHATSAPP_MODE: "simulated", WHATSAPP_REAL_SEND_ENABLED: "false", REMINDER_TOKEN_ENCRYPTION_KEY: Buffer.alloc(32, 8).toString("base64") }, stdio: ["ignore", "pipe", "pipe"] });
@@ -35,12 +35,12 @@ test("CODEX-036 mantém cobrança simulada idempotente e conciliação sem caixa
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
-test("CODEX-036H.2 expira Pix sem receita, libera reserva e aceita confirmacao tardia autenticada", async () => {
+test("expira Pix sem receita, libera reserva e aceita confirmacao tardia autenticada", async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "marco-payment-expiry-036-")); const databasePath = path.join(directory, "payment.sqlite"); const port = 3900 + Math.floor(Math.random() * 100); const base = `http://127.0.0.1:${port}`; let serverOutput = "";
   const child = spawn(process.execPath, ["server.js"], { cwd: root, env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), DATABASE_PATH: databasePath, ADMIN_PASSWORD: credentials.Administrador, BARBER_PASSWORDS: JSON.stringify({ Marco: "payment-marco-test", Rafael: "payment-rafael-test", Lucas: "payment-lucas-test", Bruno: "payment-bruno-test" }), WHATSAPP_MODE: "simulated", WHATSAPP_REAL_SEND_ENABLED: "false", REMINDER_TOKEN_ENCRYPTION_KEY: Buffer.alloc(32, 8).toString("base64") }, stdio: ["ignore", "pipe", "pipe"] }); child.stdout.on("data", (chunk) => { serverOutput += chunk; }); child.stderr.on("data", (chunk) => { serverOutput += chunk; });
   try {
     await waitFor(base); const login = await request(base, "/api/admin/login", { method: "POST", body: { professional: "Administrador", password: credentials.Administrador } }); assert.equal(login.status, 200); const cookie = login.cookie;
-    assert.equal((await request(base, "/api/admin/financial/cash-registers", { method: "POST", cookie, body: { unit: "Vinhedos", name: "Caixa expiracao 036H.2" } })).status, 201);
+    assert.equal((await request(base, "/api/admin/financial/cash-registers", { method: "POST", cookie, body: { unit: "Vinhedos", name: "Caixa expiracao" } })).status, 201);
     assert.equal((await request(base, "/api/admin/financial/cash-sessions", { method: "POST", cookie, body: { unit: "Vinhedos", openingBalanceCents: 1, idempotencyKey: "expiry-cash-open" } })).status, 201);
     const attendance = await request(base, "/api/admin/financial/attendances", { method: "POST", cookie, body: { unit: "Vinhedos", professional: "Marco", customer: { name: "Cliente expiracao", phone: "5511990000367" }, items: [{ service: "Barba", quantity: 1 }], idempotencyKey: "expiry-attendance" } }); assert.equal(attendance.status, 201); const attendanceId = attendance.body.attendance.id;
     assert.equal((await request(base, `/api/admin/financial/attendances/${attendanceId}/complete`, { method: "POST", cookie, body: { idempotencyKey: "expiry-complete" } })).status, 200);

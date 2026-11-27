@@ -36,4 +36,4 @@ No painel de demonstração, abra **Editar** e preencha **URL do Instagram**. In
 
 ## Ativação na instância principal
 
-O CODEX-038D integra sharp 0.35.5 pelo arquivo de lock e migra a biblioteca no SQLite da instância. A biblioteca e a seção pública começam vazias quando não havia conteúdo cadastrado. Para cadastrar conteúdo oficial, use **Reels e destaques**, selecione a capa, confirme imagem e direitos de uso e salve com o status desejado. A incorporação continua condicionada à permissão do visitante e à disponibilidade do conteúdo no Instagram.
+O sharp 0.35.5 é instalado pelo arquivo de lock e a biblioteca é migrada no SQLite da instância. A biblioteca e a seção pública começam vazias quando não havia conteúdo cadastrado. Para cadastrar conteúdo oficial, use **Reels e destaques**, selecione a capa, confirme imagem e direitos de uso e salve com o status desejado. A incorporação continua condicionada à permissão do visitante e à disponibilidade do conteúdo no Instagram.

@@ -203,7 +203,7 @@ test("API de Reels valida sessão, edição, publicação, ordenação, arquivo,
   assert.equal((await call(postItem, "PATCH", { person: "Nome atualizado", cover: secondCover.url, authorized: true }, admin)).body.title, postData.person);
   assert.equal((await imageStatus(firstCover.url)).status, 404);
   assert.equal((await imageStatus(secondCover.url)).status, 200);
-  const reused = await call(base, "POST", { ...postData, url: "https://www.instagram.com/reel/FIXTURE_REUSE_038C/", cover: secondCover.url }, admin);
+  const reused = await call(base, "POST", { ...postData, url: "https://www.instagram.com/reel/FIXTURE_REUSE/", cover: secondCover.url }, admin);
   assert.equal(reused.status, 201);
   assert.equal((await call(mediaRoute, "GET", undefined, admin)).body.media.find(entry => entry.id === secondCover.id).usage, 2);
   assert.equal((await call(postItem, "PATCH", { crop_x: 101 }, admin)).status, 400);
@@ -239,7 +239,7 @@ test("API de Reels valida sessão, edição, publicação, ordenação, arquivo,
     const cookie = (await call("/api/admin/login", "POST", { professional: "Administrador", password: "admin-test-reels-123" })).cookie;
     const demoItem = base + "/" + demoId;
     const patch = (payload) => call(demoItem, "PATCH", payload, cookie);
-    const conversion = { url: "https://instagram.com/p/FIXTURE_CONVERSION_038C1/?igsh=demo",
+    const conversion = { url: "https://instagram.com/p/FIXTURE_CONVERSION/?igsh=demo",
       person: "Personalidade sintética", cover: secondCover.url, authorized: true };
     assert.equal((await patch({ ...conversion, url: "https://instagram.com.example/p/fixture/" })).status, 400);
     assert.equal((await patch({ ...conversion, url: post.body.url.replace("/p/", "/reel/") })).status, 409);
@@ -252,7 +252,7 @@ test("API de Reels valida sessão, edição, publicação, ordenação, arquivo,
     const converted = await patch(conversion);
     assert.equal(converted.status, 200);
     assert.equal(converted.body.id, demoId);
-    assert.equal(converted.body.url, "https://www.instagram.com/p/FIXTURE_CONVERSION_038C1/");
+    assert.equal(converted.body.url, "https://www.instagram.com/p/FIXTURE_CONVERSION/");
     assert.equal(converted.body.demo, 0);
     assert.equal(converted.body.title, conversion.person);
     assert.equal(converted.body.description, "");

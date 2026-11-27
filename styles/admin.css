@@ -235,7 +235,7 @@ body { min-height: 100vh; }
 .finance-bar { display: block; width: 100%; min-height: 4px; background: linear-gradient(180deg, var(--gold-light), var(--gold)); }
 .finance-bar-item small { color: var(--muted); font-size: 9px; }
 
-/* CODEX-035C: painel financeiro com hierarquia executiva e navegação lateral */
+/* Painel financeiro com hierarquia executiva e navegação lateral */
 .admin-sidebar { background: var(--background-secondary); }
 .admin-nav button { display: flex; align-items: center; gap: 9px; border-radius: var(--admin-radius-control); transition: background .2s ease, color .2s ease; }
 .admin-nav button:hover { background: var(--state-hover); color: var(--cream); }

@@ -1,6 +1,6 @@
 # Contrato preliminar do módulo financeiro
 
-## CODEX-035D — estado operacional
+## Estado operacional
 
 O dashboard foi reorganizado para priorizar filtros, quatro indicadores estratégicos com minigráficos derivados da API, gráfico amplo de receitas/despesas, três cartões compactos, recebimentos em donut, ranking horizontal por unidade e ações rápidas. Indicadores secundários permanecem acessíveis em seção recolhível.
 
@@ -8,7 +8,7 @@ As operações administrativas pendentes da camada visual agora estão represent
 
 O banco demonstrativo contém dados sintéticos do período atual e anterior, incluindo recebimento parcial e pendência de recebível. Nenhuma métrica do frontend é fixa.
 
-## CODEX-035E — auditoria e limites de acesso
+## Auditoria e limites de acesso
 
 Os valores atuais do seed v3 são R$ 508,00 de receita líquida, R$ 416,00 de recebimentos confirmados, R$ 396,00 liquidados, R$ 92,00 a receber, R$ 2.255,00 de despesas incorridas, R$ 2.135,00 pagas, R$ 162,40 de comissões geradas, R$ 18,00 de CMV, resultado operacional de -R$ 1.935,32 e resultado de caixa de -R$ 1.719,00. A diferença de R$ 7,92 entre a receita líquida menos despesas/comissões/CMV e o resultado operacional é exatamente a taxa financeira reconhecida.
 
@@ -16,15 +16,15 @@ O saldo a liquidar é a diferença entre recebimentos confirmados e liquidados (
 
 Profissionais consultam seus atendimentos, recebimentos e comissões nas unidades autorizadas. O backend bloqueia consolidado administrativo, despesas, taxas, CMV, custos, margens, estoque valorizado e exportações. Estornos, compras, transferências, devoluções, fechamento/pagamento de comissões e permissões de caixa são administrativos. A interface expõe essas operações em formulários, ainda com IDs técnicos temporários.
 
-Status: CODEX-035E auditada; pendências reais limitam-se a decisões comerciais não especificadas e à etapa futura de UX/UI. A CODEX-036 depende de aprovação deste checkpoint, revisão do coordenador e autorização explícita para nova etapa.
+Status: auditoria concluída; pendências reais limitam-se a decisões comerciais não especificadas e à etapa futura de UX/UI.
 
-## CODEX-035C — demonstração e operações de painel
+## Demonstração e operações de painel
 
 O banco demonstrativo é um SQLite separado, criado pelo seed determinístico `scripts/seed-financial-demo.js`, com as quatro unidades, períodos atual/anterior, recebimentos, despesas, comissões, contas, caixa e estoque. O seed é recusado quando `DATABASE_PATH` não está dentro de `demo-data/`.
 
 Os formulários são uma camada de interface sobre as rotas financeiras documentadas. Não criam regras comerciais para compras a prazo; permissões, estornos, descontos, caixa fechado, comissão e estoque continuam validados no backend.
 
-## Dashboard e relatórios — CODEX-035
+## Dashboard e relatórios
 
 O dashboard usa a rota agregada `GET /api/admin/financial/dashboard`, com filtros de período, unidade e profissional. Receita líquida, descontos e CMV são indicadores de competência; recebimentos confirmados e despesas pagas compõem o fluxo de caixa. A interface informa que o ambiente é simulado.
 
@@ -32,7 +32,7 @@ As exportações `pdf` e `xlsx` são geradas no servidor, em formatos binários 
 
 O resultado de competência é `receita líquida - despesas incorridas - comissões geradas - taxas reconhecidas - CMV`. O resultado de caixa é `recebimentos confirmados - despesas pagas - comissões pagas`; liquidação é exibida separadamente e somente existe quando registrada pelo provedor. O comparativo usa a janela anterior de mesma duração e não calcula percentual quando a base anterior é zero.
 
-Status: fundação e backend de atendimentos, recebíveis, pagamentos simulados e comissões implementados até a CODEX-032. Não há UI financeira ou integrações reais.
+Status: fundação e backend de atendimentos, recebíveis, pagamentos simulados e comissões implementados. Não há UI financeira ou integrações reais.
 
 ## 1. Diagnóstico da arquitetura existente
 
@@ -128,7 +128,7 @@ Métodos: PIX, CASH, CREDIT_CARD, DEBIT_CARD. Recebível: OPEN, PARTIALLY_PAID, 
 
 A soma das alocações não pode exceder o saldo; pagamentos duplicados são rejeitados por chave/id externo; estornos são fatos compensatórios. QR Code criado, autorização local ou sucesso do frontend não significam pagamento confirmado.
 
-### Implementação CODEX-031 e CODEX-032
+### Implementação
 
 As rotas administrativas implementadas nesta etapa são:
 
@@ -335,7 +335,7 @@ Testes:
 - limpeza de temporários, WAL e SHM;
 - nenhum teste usa data/barbearia.sqlite.
 
-## 10.1 Operação de caixa, despesas e recebíveis — CODEX-033
+## 10.1 Operação de caixa, despesas e recebíveis
 
 O modelo existente de `cash_registers`, `cash_sessions`, `cash_movements` e `cash_reconciliations` é reutilizado. A migração adiciona referências de origem e chaves de idempotência às movimentações, permissões explícitas por unidade e campos de origem nos pagamentos de despesas e comissões. Não há sessão de caixa criada automaticamente.
 
@@ -362,7 +362,7 @@ Riscos: preço em código sem histórico, cancelamento atual que remove agendame
 
 Plano incremental:
 
-## CODEX-035J.1 - evidencia isolada
+## Evidencia isolada
 
 Pix, dinheiro com troco e fechamento de caixa foram executados na copia isolada, nunca no banco demonstrativo. Recebimentos exigem caixa aberto por unidade; fechamento com divergencia exige justificativa.
 
@@ -379,7 +379,7 @@ Cartoes de credito e debito seguem o mesmo modo simulado e nao exibem dinheiro e
 
 O financeiro não altera tokens, consentimento, estados históricos ou worker de lembretes. Falha de pagamento não cancela automaticamente agendamento nem cria mensagem WhatsApp.
 
-## 10.2 Produtos e estoque — CODEX-034
+## 10.2 Produtos e estoque
 
 `products` é o cadastro único. `product_price_versions` preserva preço de venda e custo por unidade e vigência. `inventory_locations` reutiliza as unidades existentes; `inventory_balances` mantém quantidade, reserva, mínimo e custo médio. `inventory_movements` é append-only e registra origem, operador, motivo e idempotência.
 
@@ -387,54 +387,54 @@ O custo médio ponderado é atualizado somente em entradas e transferências rec
 
 Barbeiros consultam produtos ativos, preços e estoques de unidades autorizadas. Custos, margens, compras, ajustes e transferências são administrativos. Devolução financeira e retorno físico são fatos distintos; estorno não repõe estoque automaticamente.
 
-## CODEX-035F — operação pela interface
+## Operação pela interface
 
 O contrato de operação financeira inclui tabelas, seleção de registros e detalhes contextuais. A interface administrativa não depende de digitação de IDs técnicos para atendimentos, pagamentos, contas a pagar, produtos, períodos de comissão, acertos, caixas e categorias: os campos são substituídos por seletores alimentados pelo banco demonstrativo. O modal de detalhes é somente leitura e preserva os mesmos valores retornados pela API.
 
-Esta seção 035F substitui a observação histórica da seção 035E sobre IDs técnicos temporários; aquela observação descrevia o estado anterior ao checkpoint e não representa mais o comportamento vigente.
+Esta seção substitui a observação histórica anterior sobre IDs técnicos temporários, que não representa mais o comportamento vigente.
 
-Não foram introduzidas novas regras comerciais. Permanecem válidas as regras auditadas da 035E: pagamentos e WhatsApp simulados, estorno administrativo, limite de desconto profissional, idempotência, prevenção de estoque negativo e escopo por unidade/profissional.
-## CODEX-035G — rastreabilidade dos blocos
+Não foram introduzidas novas regras comerciais. Permanecem válidas as regras auditadas: pagamentos e WhatsApp simulados, estorno administrativo, limite de desconto profissional, idempotência, prevenção de estoque negativo e escopo por unidade/profissional.
+## Rastreabilidade dos blocos
 
 - **Bloco A — Estrutura compartilhada:** shell financeiro, cabeçalho contextual, ação primária, KPIs, toolbar e tabela responsiva compartilhados.
 - **Bloco B — Operações comerciais:** workspace de atendimentos/vendas, busca por cliente/registro, status e ação de detalhes; formulários persistentes existentes preservados.
 - **Bloco C — Gestão financeira:** recebíveis, despesas, comissões e caixa receberam o mesmo padrão operacional, filtros e ações contextuais.
 - **Bloco D — Estoque e compras:** workspace de produtos/estoque com quantidade, valor, status de estoque e operações de compra, ajuste, transferência e devolução preservadas.
 - **Bloco E — Administração:** exportações, configurações, permissões e escopo administrativo permanecem protegidos pelas APIs existentes.
-- **Bloco F — Validação final:** suíte completa, checks de sintaxe/SQLite, HTTP e navegador devem ser executados após cada entrega da 035G.
+- **Bloco F — Validação final:** suíte completa, checks de sintaxe/SQLite, HTTP e navegador devem ser executados após cada entrega.
 
 As métricas e tabelas são derivadas das respostas do banco demonstrativo; nenhum número comercial foi fixado no frontend.
 
-## CODEX-035H — diagnóstico e estado efetivo
+## Diagnóstico e estado efetivo
 
 O estado anterior tinha nove botões financeiros, formulários permanentes, tabelas genéricas e soma de todos os atendimentos paginados. A divergência de R$ 698,00 foi reproduzida: três atendimentos `OPEN` eram somados aos seis concluídos. A correção usa resumo agregado e confirma R$ 508,00 em concluídos. Cliente e itens são retornados antes da paginação.
 
 As regras comerciais não foram ampliadas: desconto profissional limitado a 10%, comissão sobre base líquida, recebimento parcial proporcional, caixa/pagamento/WhatsApp simulados, estorno administrativo e estoque protegido contra saldo negativo. O piloto oferece tabela comercial, filtros, paginação, modal e painel contextual sem exibir UUIDs.
 
-## CODEX-035H.1 — correções de conformidade do frontend
+## Correções de conformidade do frontend
 
 O resumo executivo global é exclusivo da Visão geral; os demais módulos possuem somente indicadores, filtros e ações próprios. Relatórios e Configurações não reutilizam registros para formar indicadores.
 
 Atendimento e venda exigem unidade específica e profissional autorizado. O modal permite múltiplos itens, edição/remoção, quantidade, preço de referência, subtotal, descontos percentual/monetário e total de prévia; a validação definitiva permanece no backend. Recebimentos preservam pagamentos parciais/divididos e mostram dinheiro entregue/troco apenas para `CASH`.
-## CODEX-035I — consolidaÃ§Ã£o funcional
+## ConsolidaÃ§Ã£o funcional
 
 A interface administrativa conecta as operaÃ§Ãµes de escrita jÃ¡ existentes no backend por modais persistentes, com validaÃ§Ã£o HTTP, mensagens de erro, idempotÃªncia e recarga da tabela apÃ³s sucesso. Contas a pagar exibem parcelas abertas por texto legÃ­vel; o identificador permanece apenas no payload gerado pela interface.
 
 As operaÃ§Ãµes mantÃªm o escopo administrativo e as regras do backend para unidade, caixa, permissÃµes, estoque, comissÃµes e estornos. Pagamentos e WhatsApp continuam simulados; integraÃ§Ãµes reais e regras comerciais nÃ£o definidas permanecem fora desta etapa.
-## CODEX-035J — correções de homologação
+## Correções de homologação
 
 Modal e painel lateral possuem fechamento centralizado, sem submissão acidental: X, Cancelar, Fechar e Escape apenas encerram a operação aberta. Reaberturas recriam os listeners por delegação ou substituição de `onsubmit`, evitando duplicidade.
 
 Recebimentos Pix, dinheiro e cartões seguem simulados e só podem ser confirmados com caixa aberto na unidade. Dinheiro enviado ao backend inclui valor entregue e troco calculado; os demais métodos não exibem esses campos. Profissionais visualizam somente dashboard e módulos autorizados, com dados próprios e unidades vinculadas; despesas administrativas, relatórios administrativos e configurações permanecem restritos.
-## CODEX-035J.2 — continuidade
+## Continuidade
 
 Compras a prazo aceitam parcelas com valores e vencimentos individualizados, gerando obrigação, estoque, custo médio e auditoria atomically. Renegociação administrativa preserva parcelas pagas e registra justificativa e histórico. Permissões de compras por profissional/unidade e limites de desconto persistem no banco isolado e são verificados também pelo backend. Pagamentos e integrações permanecem simulados.
-## CODEX-035J.2 — cenários residuais
+## Cenários residuais
 
 O ciclo de comissões respeita a sequência geração → fechamento → pagamento → estorno → acerto manual. O estorno de uma comissão já paga não apaga nem altera o pagamento histórico; cria pendência administrativa que somente o administrador pode resolver, com justificativa e auditoria. O cenário exato de serviço de R$ 100,00 permanece não reproduzido porque o catálogo demonstrativo não possui serviço nesse valor e não foi criada regra fictícia.
-## CODEX-036H.1 - validacao residual
+## Validacao residual
 
 O ciclo homologado de comissao e geracao, fechamento, pagamento, estorno eletronico e acerto administrativo. Para uma comissao de R$ 1,60, estorno de R$ 10,00 em transacao de R$ 40,00 gera ajuste de R$ 0,40; o complemento de R$ 30,00 gera R$ 1,20, totalizando R$ 1,60. O payout original nao e alterado.
-## CODEX-036H.2 - expiracao de cobrancas
+## Expiracao de cobrancas
 
 `EXPIRED` diferencia vencimento automatico de `CANCELED`. O estado do provedor e persistido, enquanto o pagamento mantem o contrato historico de estados e recebe `expired_at`; o recebivel nao e quitado e nenhuma comissao e gerada. A reserva de pagamentos `PENDING` e liberada. Confirmacao tardia autenticada pode concluir a cobranca somente dentro do saldo; conflito de saldo resulta em `UNKNOWN` e exige conciliacao, sem descarte silencioso.

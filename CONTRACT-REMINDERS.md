@@ -2,7 +2,7 @@
 
 Este é o contrato vigente da API implementada. Timestamps (`scheduledFor`, `sentAt`, `deliveredAt`, `readAt`, `confirmedAt`, `createdAt`, `updatedAt`) usam ISO 8601 em UTC (`Z`). Regras de calendário usam `America/Sao_Paulo`.
 
-## Precisões vigentes da CODEX-018
+## Precisões vigentes
 
 Estas regras prevalecem sobre qualquer formulação anterior divergente neste arquivo. Em criação pública, fila cheia e chave de proteção ausente/inválida preservam o agendamento e retornam `201`; `notification.mode` é o modo efetivo do servidor (`SIMULATED` no desenvolvimento), não `NONE`. `NONE` é reservado à ausência de consentimento ou à notificação administrativa desativada. `enabled=false` também bloqueia `ADMIN_CANCELLATION`, mas não bloqueia novos agendamentos.
 

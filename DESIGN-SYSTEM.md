@@ -33,4 +33,4 @@ Os recursos CSS passaram de 68.266 para 74.956 bytes crus e de 14.576 para 15.86
 
 ## Integração local
 
-O checkpoint Obsidian Gold foi integrado à main na CODEX-039C. A avaliação de acessibilidade foi amostral. Core Web Vitals não foram medidos.
+O tema Obsidian Gold foi integrado à main. A avaliação de acessibilidade foi amostral. Core Web Vitals não foram medidos.
